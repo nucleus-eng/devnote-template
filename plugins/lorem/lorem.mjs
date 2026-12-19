@@ -1,3 +1,5 @@
+// {lorem-ipsum} plugin for MyST, by Curvenote. Version 1.0.0. Self-contained: needs no npm install.
+// Source of truth: https://github.com/nucleus-eng/devnote-template/tree/main/plugins/lorem
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;

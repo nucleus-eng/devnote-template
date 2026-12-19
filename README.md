@@ -20,6 +20,8 @@ The typical workflow for creating a DevNote that includes experimental data will
 
 - `./experiments/experiment-01/` is the experimental directory supporting the contribution described in `template-example.md`.
 
+The `./plugins/` directory holds the MyST plugins that add directives such as `{seqviz}` and `{platemap}` to `main.md`. Leave it as it is. It is the source of truth for these plugins, and `./plugins/README.md` explains how to use and change them.
+
 ## Website
 
 Visit the Nucleus Ecosystem at https://nucleus.engineering/.

@@ -1,0 +1,58 @@
+# DevNote plugins
+
+This folder is the source of truth for the MyST plugins that DevNotes use. A plugin adds a directive (a block command such as `{seqviz}`) to `main.md`. Other repositories hold copies of these files. When a copy and this folder differ, this folder is correct.
+
+## Plugins
+
+| Plugin | Directive | Files that a DevNote needs | Version |
+| --- | --- | --- | --- |
+| `lorem` | `{lorem-ipsum}` | `lorem/lorem.mjs` | 1.0.0 |
+| `seqviz` | `{seqviz}` | `seqviz/seqviz.mjs`, `seqviz/seqviz-widget.mjs` | 1.0.0 |
+| `platemap` | `{platemap}` | `platemap/platemap.mjs`, `platemap/platemap-widget.mjs` | 1.0.0 |
+
+Every file in the table starts with its version and a link to this folder. A plugin file with no link is not a copy of this source.
+
+The `{anywidget}` directive that embeds Vizarr is part of MyST, so it needs no plugin file.
+
+## Use a plugin in a DevNote
+
+1. Copy the plugin folder, or only the files in the table, into the DevNote.
+2. List the plugin file in `curvenote.yml` or `base.yml`: `plugins: [plugins/seqviz/seqviz.mjs]`.
+3. Write the directive in `main.md`, for example `:::{seqviz} ./plasmids/pOpen-deGFP.gb`.
+
+The widget file must sit in the same folder as its plugin file. The plugin finds the widget and gives MyST a path from your `main.md` to it. You do not copy the widget into each DevNote. A shared plugin folder outside the DevNote also works.
+
+A plugin file must not need `npm install`, because CI for DevNotes does not run it. If a plugin file imports an npm package, the tests fail.
+
+## Clients of this folder
+
+These repositories copy files from here. Change a plugin here first, then copy it outward.
+
+- `nucleus-eng/devstudio-board` keeps a shared copy in `plugins/`.
+- `nucleus-eng/nucleus-devnote-archive-1` keeps a copy in each DevNote.
+- `nucleus-eng/nucleus-skills` describes the plugins and their paths in its DevStudio skills.
+
+Do not fix a bug only in a client copy. The next sync will remove the fix.
+
+## Change a plugin
+
+1. Edit the plugin in this folder. For `seqviz`, edit `seqviz/seqviz.src.mjs`, not `seqviz/seqviz.mjs`.
+2. Run the tests from the repository root: `node --test plugins/`.
+3. Raise the version in the headers of the changed files and in the table above.
+4. Open a pull request.
+
+The tests use no npm packages and run in about one second.
+
+### Rebuild seqviz
+
+`seqviz/seqviz.mjs` is a generated file. It contains the `seqparse` library, so DevNotes need no install. Rebuild it after any change to `seqviz.src.mjs`:
+
+```bash
+cd plugins/seqviz
+npm install
+npm run build
+```
+
+Commit the new `seqviz.mjs`. Run `npm run build:check` to make sure that the committed file matches the source.
+
+The `package.json` in `plugins/seqviz/` is only for this build. Do not copy it, `node_modules`, or `seqviz.src.mjs` into a DevNote.

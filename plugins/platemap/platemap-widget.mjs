@@ -1,3 +1,4 @@
+// Version 1.0.0. Source of truth: https://github.com/nucleus-eng/devnote-template/tree/main/plugins/platemap
 // Renders the `{platemap}` anywidget model (see `platemap.mjs`) as a grid of
 // wells, one circle per well, filled by `Type` and labeled with the
 // composition fields `platemap.mjs` picked out, on hover. Two layouts:

@@ -1,0 +1,6 @@
+Date,Experiment,Well,Name,Type,Rxn Volume (uL),[ATC] (uM),[TetR] (nM),[GFP] (nM),Group
+2026-01-01,Exp1,A1,blank,Negative control,10,0,0,0,g1
+2026-01-01,Exp1,A2,low ATC,Sample,10,0.1,5,2,g1
+2026-01-01,Exp1,B01,high ATC,Sample,10,10,5,2,g2
+2026-01-01,Exp1,H12,positive,Positive control,10,0,0,5,g2
+2026-01-01,Exp1,Q1,off plate,Sample,10,0,0,0,g3
