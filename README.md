@@ -14,7 +14,7 @@ This template contains a few markdown `.md` template files to help you get start
 
 - `main.md` is a "meta" DevNote: a DevNote that describes how to write a DevNote.
 - `template-blank.md` is a (nearly) blank DevNote that let's the more experienced developer get started on a new project quickly.
-- `template-example.md` is an actual that can be [viewed](https://devnotes.bnext.bio/articles/cytosol-module-mthfs) on Developer Notes and provides an example of a complete contribution.
+- `template-example.md` is an actual that can be [viewed](https://devnotes.nucleus.engineering/articles/cytosol-module-mthfs) on Developer Notes and provides an example of a complete contribution.
 
 The typical workflow for creating a DevNote that includes experimental data will involve populating the `./experiments/` directory with experimental directories. An experiment is typically at the scale of a single well plate or less. An example experimental directory is included in this template project:
 
@@ -38,7 +38,7 @@ The contents of this DevNote are Covered Source and licensed under the CERN-OHL-
 
 ## Thanks
 
-All contributors to the project are listed at https://nucleus.bnext.bio/collaborators.
+All contributors to the project are listed at https://docs.nucleus.engineering/about/contributors/.
 
 ## Contact
 

@@ -67,6 +67,18 @@ project:
     - file: experiments/experiment-01/MTHFS-labnotebook.pdf
       title: Lab Notebook Entry
   #
+  # The license of the DevNote content. The default is CC-BY-4.0. Use CERN-OHL-P-2.0
+  # for a DevNote that has patent clearance. See https://docs.nucleus.engineering/license
+  license:
+    content:
+      id: CC-BY-4.0
+      url: https://docs.nucleus.engineering/license
+  #
+  # The repository folder that holds this DevNote. It sets the "GitHub Repository" and
+  # "Edit in GitHub" links. For a DevNote in an archive repository, use a folder address such as
+  # https://github.com/nucleus-eng/nucleus-devnote-archive-1/tree/main/devnotes/<slug>
+  github: https://github.com/nucleus-eng/devnote-template
+  #
   # Funding information can be added here.
   # funding:
   #   - id: G-0000-00000
