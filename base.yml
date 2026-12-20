@@ -48,5 +48,5 @@ project:
   # bibliography:
   #   - references.bib
 site:
-  template: https://github.com/myst-templates/article-theme.git
+  template: article-theme
   nav: []
