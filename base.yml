@@ -1,12 +1,10 @@
 version: 1
 project:
-  license: CC-BY-4.0
   open_access: true
   venue: Nucleus
   subject: Developer Note
-  github: https://github.com/bnext-bio/nucleus-developer-notes
   references:
-    devnotes: https://devnotes.bnext.bio
+    devnotes: https://devnotes.nucleus.engineering
   abbreviations:
     MyST: Markedly Structured Text
     CDK: cell development kit
@@ -22,14 +20,14 @@ project:
     - format: meca
     - format: typst
       template: https://github.com/curvenote-templates/bnext.git
-      article: main.md
+      articles:
+        - file: main.md
       output: devnote.pdf
       id: article
   requirements:
     - environment.yml
   resources:
     - src/**/*
-    - figures/**/*
     - figures/**/*
     - general/**/*
     - General/**/*
@@ -49,7 +47,6 @@ project:
   #
   # bibliography:
   #   - references.bib
-  #   - https://devnotes.bnext.bio/references.bib
 site:
-  template: article-theme
+  template: https://github.com/myst-templates/article-theme.git
   nav: []
