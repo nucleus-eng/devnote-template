@@ -190,7 +190,7 @@ Which renders as:
 
 ## My second result
 
-This section is left to you to fill in with your own data. As a final point, it's very simple to reference existing literature by DOI. For example, the original PURE [paper](https://doi.org/10.1038/90802) by Shimizu can be found here [](https://doi.org/10.1038/90802). Again notice the two different ways of referencing the paper and how they are reflected in the rendered output. The same syntax can be used for other [URLs](https://devnotes.bnext.bio/). However, these will generally not offer a [tooltip](https://en.wikipedia.org/wiki/Tooltip), unless it's from wikipedia 😉. Note that all links to DOI citations will be included at the end of the Developer Note in a Reference section where they will appear as formatted citations. 
+This section is left to you to fill in with your own data. As a final point, it's very simple to reference existing literature by DOI. For example, the original PURE [paper](https://doi.org/10.1038/90802) by Shimizu can be found here [](https://doi.org/10.1038/90802). Again notice the two different ways of referencing the paper and how they are reflected in the rendered output. The same syntax can be used for other [URLs](https://devnotes.nucleus.engineering/). However, these will generally not offer a [tooltip](https://en.wikipedia.org/wiki/Tooltip), unless it's from wikipedia 😉. Note that all links to DOI citations will be included at the end of the Developer Note in a Reference section where they will appear as formatted citations. 
 
 # Conclusions and next steps
 
