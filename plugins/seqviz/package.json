@@ -1,0 +1,15 @@
+{
+  "name": "devnote-plugin-seqviz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Build tooling for the {seqviz} MyST plugin. Not shipped to DevNotes: they use the generated seqviz.mjs, which bundles seqparse.",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "seqparse": "^0.2.2"
+  }
+}

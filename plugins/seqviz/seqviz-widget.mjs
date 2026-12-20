@@ -1,3 +1,4 @@
+// Version 1.0.0. Source of truth: https://github.com/nucleus-eng/devnote-template/tree/main/plugins/seqviz
 // Import react/react-dom using the *exact same specifier* seqviz@3.10.24 uses
 // internally for its peer deps (see its plain, un-pinned `https://esm.sh/seqviz@3.10.24`
 // output), rather than a hardcoded version. esm.sh resolves identical specifiers to the

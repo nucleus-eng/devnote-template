@@ -1,0 +1,16 @@
+LOCUS       mini                      60 bp    DNA     circular SYN 01-JAN-2026
+DEFINITION  Small plasmid used only by the seqviz plugin tests.
+ACCESSION   .
+VERSION     .
+SOURCE      synthetic DNA construct
+  ORGANISM  synthetic DNA construct
+FEATURES             Location/Qualifiers
+     source          1..60
+                     /mol_type="other DNA"
+     CDS             1..30
+                     /label=geneA
+     terminator      40..55
+                     /label=termB
+ORIGIN
+        1 atggcgaaag atggcgaaag atggcgaaag atggcgaaag atggcgaaag atggcgaaag
+//

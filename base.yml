@@ -14,9 +14,9 @@ project:
     - Cytosol
     - Module
   plugins:
-    - lorem.mjs
-    - seqviz.mjs
-    - platemap.mjs
+    - plugins/lorem/lorem.mjs
+    - plugins/seqviz/seqviz.mjs
+    - plugins/platemap/platemap.mjs
   jupyter: true
   exports:
     - format: meca

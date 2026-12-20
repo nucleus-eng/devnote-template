@@ -114,7 +114,7 @@ Translation kinetics of PURE system reactions under different folinic acid condi
 
 ## Interactive sequence viewer
 
-As a standard feature, this template ships with a `{seqviz}` directive (see `seqviz.mjs` and `seqviz-widget.mjs`, registered as a plugin in `base.yml`) for exploring plasmid maps and other DNA/RNA/protein sequences interactively, rather than as a static image. Point it at a `seqparse`-compatible file (GenBank, FASTA, SnapGene, JBEI, SBOL) and it will be parsed at build time and handed to a browser-side [SeqViz](https://github.com/Lattice-Automation/seqviz) widget via MyST's native `anywidget` node, so it renders in any standard MyST deployment (not just Curvenote-hosted sites). Files referenced this way should live in the `plasmids/` directory, which is already packaged as a resource in `base.yml`.
+As a standard feature, this template ships with a `{seqviz}` directive (see `plugins/seqviz/`, registered as a plugin in `base.yml`) for exploring plasmid maps and other DNA/RNA/protein sequences interactively, rather than as a static image. Point it at a `seqparse`-compatible file (GenBank, FASTA, SnapGene, JBEI, SBOL) and it will be parsed at build time and handed to a browser-side [SeqViz](https://github.com/Lattice-Automation/seqviz) widget via MyST's native `anywidget` node, so it renders in any standard MyST deployment (not just Curvenote-hosted sites). Files referenced this way should live in the `plasmids/` directory, which is already packaged as a resource in `base.yml`.
 
 ```
 :::{seqviz} ./plasmids/pOpen-deGFP.gb
@@ -148,7 +148,7 @@ Which renders as:
 
 ## Interactive plate map viewer
 
-As a standard feature, this template also ships with a `{platemap}` directive (see `platemap.mjs` and `platemap-widget.mjs`, registered as a plugin in `base.yml`) for exploring a 96- or 384-well plate map interactively, colored by well `Type`, instead of as a static table. Point it at a platemap CSV or TSV that follows the Nucleus schema (`Date`, `Experiment`, `Well`, `Name`, `Type` are the required columns — see `nucleus-skills`'s `build-platemap` skill for the full column and `Type` vocabulary) and it's parsed at build time, then handed to a browser-side widget via MyST's native `anywidget` node. Hovering a well shows its name, type, and the three composition columns that vary most by well. `:fields:` names a different set explicitly. `:wells: 384` renders a dense 16x24 grid with a pattern fill marking each `Type` instead of a text code. `:label:` makes the plate map cross-referenceable elsewhere in the document.
+As a standard feature, this template also ships with a `{platemap}` directive (see `plugins/platemap/`, registered as a plugin in `base.yml`) for exploring a 96- or 384-well plate map interactively, colored by well `Type`, instead of as a static table. Point it at a platemap CSV or TSV that follows the Nucleus schema (`Date`, `Experiment`, `Well`, `Name`, `Type` are the required columns — see `nucleus-skills`'s `build-platemap` skill for the full column and `Type` vocabulary) and it's parsed at build time, then handed to a browser-side widget via MyST's native `anywidget` node. Hovering a well shows its name, type, and the three composition columns that vary most by well. `:fields:` names a different set explicitly. `:wells: 384` renders a dense 16x24 grid with a pattern fill marking each `Type` instead of a text code. `:label:` makes the plate map cross-referenceable elsewhere in the document.
 
 ```
 :::{platemap} ./experiments/experiment-01/nucleus-platemap-example.csv

@@ -1,10 +1,22 @@
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as seqparse from 'seqparse';
 
 function collectNodes(tree, predicate, results = []) {
   if (predicate(tree)) results.push(tree);
   if (tree.children) tree.children.forEach((child) => collectNodes(child, predicate, results));
   return results;
+}
+
+// mystmd resolves an anywidget's `esm` path against the folder of the document
+// being built, not the plugin's folder. Point at the widget that sits beside this
+// plugin, as a path relative to that document, so the plugin works from any location.
+function widgetPath(vfile, widgetName) {
+  const widget = fileURLToPath(new URL(`./${widgetName}`, import.meta.url));
+  const from = vfile?.path ? path.dirname(path.resolve(vfile.path)) : process.cwd();
+  const relative = path.relative(from, widget).split(path.sep).join('/');
+  return relative.startsWith('.') ? relative : `./${relative}`;
 }
 
 const GITHUB_BLOB_URL = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/;
@@ -45,7 +57,7 @@ const seqVizDirective = {
         type: 'block',
         kind: 'seqviz',
         data: {
-          import: './seqviz-widget.mjs',
+          import: 'seqviz-widget.mjs',
           file: data.arg,
           viewer: data.options?.viewer ?? 'both',
           height: data.options?.height ?? '600px',
@@ -60,7 +72,7 @@ const seqparseTransform = {
   name: 'seqviz-seqparse',
   doc: 'Parses an incoming sequence file and rewrites the block as a native anywidget node.',
   stage: 'document',
-  plugin: () => async (tree) => {
+  plugin: () => async (tree, vfile) => {
     const nodes = collectNodes(tree, (n) => n.type === 'block' && n.kind === 'seqviz');
     await Promise.all(
       nodes.map(async (node) => {
@@ -73,7 +85,7 @@ const seqparseTransform = {
           // `type: "block", kind: "anywidget"` is Curvenote-specific and silently does nothing
           // in standard mystmd/myst-theme.
           node.type = 'anywidget';
-          node.esm = widgetImport;
+          node.esm = widgetPath(vfile, widgetImport);
           node.model = { name, seq, annotations, viewer, height };
           node.id = Math.random().toString(36).slice(2, 10);
           delete node.kind;

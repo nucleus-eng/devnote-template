@@ -1,3 +1,7 @@
+// {platemap} plugin for MyST. Version 1.0.0.
+// Source of truth: https://github.com/nucleus-eng/devnote-template/tree/main/plugins/platemap
+// Copy this file and platemap-widget.mjs together; change them here first.
+//
 // `{platemap}` embeds a Nucleus platemap CSV/TSV as an interactive 96- or
 // 384-well plate map, the same way `{seqviz}` embeds a sequence file:
 //
@@ -36,12 +40,20 @@
 //
 // mystmd resolves an anywidget's `esm` path against the *document's* folder,
 // not the plugin's (myst-cli's `getSourceFolder`, in `transforms/anywidgets.js`
-// upstream) -- so `./platemap-widget.mjs` only resolves if each devnote that
-// embeds `{platemap}` keeps its own copy of `platemap-widget.mjs` beside its
-// `main.md`, the same way `{seqviz}` devnotes each carry their own copy of
-// `seqviz-widget.mjs`. Confirmed in `test/platemap-viewer/` by building
-// without the copy (fails: "Cannot find asset for 'esm'") and then with it.
+// upstream), and fails with "Cannot find asset for 'esm'" if the file is not
+// there. So the transform below computes the path from the document being
+// built to the `platemap-widget.mjs` that sits beside this plugin. A devnote
+// then needs no copy of the widget, wherever the plugin folder is.
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+function widgetPath(vfile, widgetName) {
+  const widget = fileURLToPath(new URL(`./${widgetName}`, import.meta.url));
+  const from = vfile?.path ? path.dirname(path.resolve(vfile.path)) : process.cwd();
+  const relative = path.relative(from, widget).split(path.sep).join('/');
+  return relative.startsWith('.') ? relative : `./${relative}`;
+}
 
 function collectNodes(tree, predicate, results = []) {
   if (predicate(tree)) results.push(tree);
@@ -186,7 +198,7 @@ const platemapDirective = {
       type: 'block',
       kind: 'platemap',
       data: {
-        import: './platemap-widget.mjs',
+        import: 'platemap-widget.mjs',
         file: data.arg,
         height: data.options?.height ?? '560px',
         fields: data.options?.fields,
@@ -207,7 +219,7 @@ const platemapTransform = {
   name: 'platemap-parse',
   doc: 'Parses an incoming platemap CSV/TSV and rewrites the block as a native anywidget node.',
   stage: 'document',
-  plugin: () => async (tree) => {
+  plugin: () => async (tree, vfile) => {
     const nodes = collectNodes(tree, (n) => n.type === 'block' && n.kind === 'platemap');
     await Promise.all(
       nodes.map(async (node) => {
@@ -269,7 +281,7 @@ const platemapTransform = {
           // `type: "block", kind: "anywidget"` is Curvenote-specific and silently does nothing
           // in standard mystmd/myst-theme.
           node.type = 'anywidget';
-          node.esm = widgetImport;
+          node.esm = widgetPath(vfile, widgetImport);
           node.model = { experiment, wells, height, plateSize };
           node.id = Math.random().toString(36).slice(2, 10);
           delete node.kind;
