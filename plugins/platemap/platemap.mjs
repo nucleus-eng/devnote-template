@@ -1,4 +1,4 @@
-// {platemap} plugin for MyST. Version 1.0.0.
+// {platemap} plugin for MyST. Version 1.1.0.
 // Source of truth: https://github.com/nucleus-eng/devnote-template/tree/main/plugins/platemap
 // Copy this file and platemap-widget.mjs together; change them here first.
 //
@@ -44,12 +44,20 @@
 // there. So the transform below computes the path from the document being
 // built to the `platemap-widget.mjs` that sits beside this plugin. A devnote
 // then needs no copy of the widget, wherever the plugin folder is.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// A plugin loaded by URL is downloaded alone, without its widget. MyST downloads a
+// widget given as a URL, so fall back to this commit's copy. A test checks the hash:
+// after editing the widget, commit it, then update both constants.
+export const WIDGET_URL =
+  'https://raw.githubusercontent.com/nucleus-eng/devnote-template/8ff0bdc4f3110b3c78bcce2103b3ca7c92a8d3bb/plugins/platemap/platemap-widget.mjs';
+export const WIDGET_SHA256 = '512756d595b217b3bb1d724b31809a94fab26a95ceea3bb93611e8734adbdccd';
+
 function widgetPath(vfile, widgetName) {
   const widget = fileURLToPath(new URL(`./${widgetName}`, import.meta.url));
+  if (!existsSync(widget)) return WIDGET_URL;
   const from = vfile?.path ? path.dirname(path.resolve(vfile.path)) : process.cwd();
   const relative = path.relative(from, widget).split(path.sep).join('/');
   return relative.startsWith('.') ? relative : `./${relative}`;
