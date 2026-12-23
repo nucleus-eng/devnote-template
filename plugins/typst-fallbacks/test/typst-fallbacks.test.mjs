@@ -104,4 +104,85 @@ describe('typst-fallbacks transform', () => {
     convert(t);
     assert.equal(t.children[0].children[0].children.length, 2);
   });
+
+  it('prints a card header and footer as ordinary content', () => {
+    const t = root({ type: 'card', children: [{ type: 'header', children: [para('h')] }, para('body'), { type: 'footer', children: [para('f')] }] });
+    convert(t);
+    assert.deepEqual(t.children[0].children.map((n) => n.children[0].value), ['h', 'body', 'f']);
+  });
+
+  it('turns a ul node into an unordered list', () => {
+    const item = { type: 'listItem', children: [{ type: 'text', value: 'a' }] };
+    const t = root({ type: 'paragraph', children: [{ type: 'ul', children: [item] }] });
+    convert(t);
+    const [list] = t.children[0].children;
+    assert.equal(list.type, 'list');
+    assert.equal(list.ordered, false);
+    assert.deepEqual(list.children, [item]);
+  });
+
+  it('turns a titled aside into a note and keeps its title and body', () => {
+    const t = root({
+      type: 'aside',
+      kind: 'topic',
+      children: [{ type: 'admonitionTitle', children: [{ type: 'text', value: 'TL;DR' }] }, para('body')],
+    });
+    convert(t);
+    const [note] = t.children;
+    assert.equal(note.type, 'admonition');
+    assert.equal(note.kind, 'note');
+    assert.equal(note.class, undefined);
+    assert.deepEqual(note.children.map((n) => n.type), ['admonitionTitle', 'paragraph']);
+    assert.equal(note.children[0].children[0].value, 'TL;DR');
+  });
+
+  it('prints an untitled aside in line without inventing a title', () => {
+    const t = root({ type: 'aside', children: [para('margin text')] });
+    convert(t);
+    assert.deepEqual(t.children.map((n) => n.type), ['paragraph']);
+  });
+
+  it('keeps the label of an aside', () => {
+    const t = root({ type: 'aside', identifier: 'my-aside', children: [para()] });
+    convert(t);
+    assert.match(t.children[0].typst, /<my-aside>/);
+  });
+
+  it('adds a notice after an iframe that has no placeholder image', () => {
+    const t = root({ type: 'container', kind: 'figure', children: [{ type: 'iframe', src: 'https://example.org/v' }] });
+    convert(t);
+    assert.deepEqual(t.children[0].children.map((n) => n.type), ['iframe', 'legend']);
+    assert.match(t.children[0].children[1].children[0].typst, /not shown in this PDF/);
+  });
+
+  it('adds no notice after an iframe that has a placeholder image', () => {
+    const t = root({ type: 'iframe', children: [{ type: 'image', placeholder: true }] });
+    convert(t);
+    assert.equal(t.children.length, 1);
+  });
+
+  it('guards bold or italic that opens a parent and runs into a letter', () => {
+    for (const type of ['strong', 'emphasis']) {
+      const t = root({ type: 'tableCell', children: [{ type, children: [{ type: 'text', value: 'G' }] }, { type: 'text', value: 'AATACG' }] });
+      convert(t);
+      assert.deepEqual(t.children[0].children.map((n) => n.type), ['text', type, 'text']);
+      assert.equal(t.children[0].children[0].value, '');
+    }
+  });
+
+  it('leaves bold that is followed by a space or punctuation alone', () => {
+    const t = root({ type: 'paragraph', children: [{ type: 'strong', children: [] }, { type: 'text', value: ' then' }] });
+    convert(t);
+    assert.equal(t.children[0].children.length, 2);
+  });
+
+  it('puts a notice for a figure in its caption, so the figure keeps one child', () => {
+    for (const type of ['iframe', 'anywidget', 'mermaid']) {
+      const t = root({ type: 'container', kind: 'figure', children: [{ type }, { type: 'caption', children: [para('c')] }] });
+      convert(t);
+      const [figure] = t.children;
+      assert.deepEqual(figure.children.map((n) => n.type), [type, 'caption']);
+      assert.deepEqual(figure.children[1].children.map((n) => n.type), ['paragraph', 'raw']);
+    }
+  });
 });
