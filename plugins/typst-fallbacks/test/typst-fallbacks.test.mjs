@@ -1,0 +1,107 @@
+// Run from the repository root with: node --test "plugins/**/*.test.mjs"
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import plugin, { convert } from '../typst-fallbacks.mjs';
+
+const root = (...children) => ({ type: 'root', children });
+const para = (t = 'x') => ({ type: 'paragraph', children: [{ type: 'text', value: t }] });
+
+describe('typst-fallbacks transform', () => {
+  it('is a document-stage transform', () => {
+    assert.equal(plugin.transforms[0].stage, 'document');
+  });
+
+  it('gives a kindless admonition a kind and keeps its content', () => {
+    const t = root({ type: 'admonition', class: 'dropdown', children: [para('table')] });
+    convert(t);
+    assert.equal(t.children[0].kind, 'note');
+    assert.equal(t.children[0].children[0].children[0].value, 'table');
+  });
+
+  it('leaves an admonition that has a kind alone', () => {
+    const t = root({ type: 'admonition', kind: 'warning', children: [para()] });
+    convert(t);
+    assert.equal(t.children[0].kind, 'warning');
+  });
+
+  it('turns details into a dropdown note titled by its summary', () => {
+    const t = root({
+      type: 'details',
+      children: [{ type: 'summary', children: [{ type: 'text', value: 'Title' }] }, para('body')],
+    });
+    convert(t);
+    const [note] = t.children;
+    assert.equal(note.type, 'admonition');
+    assert.equal(note.class, 'dropdown');
+    assert.equal(note.children[0].type, 'admonitionTitle');
+    assert.equal(note.children[0].children[0].value, 'Title');
+    assert.equal(note.children[1].children[0].value, 'body');
+  });
+
+  it('converts details without a summary and keeps all children', () => {
+    const t = root({ type: 'details', children: [para('a'), para('b')] });
+    convert(t);
+    assert.equal(t.children[0].children.length, 3);
+  });
+
+  it('keeps an anywidget and adds a notice that carries its label', () => {
+    const t = root({ type: 'anywidget', identifier: 'my-widget' });
+    convert(t);
+    assert.deepEqual(t.children.map((n) => n.type), ['anywidget', 'raw']);
+    assert.match(t.children[1].typst, /not shown in this PDF/);
+    assert.match(t.children[1].typst, /<my-widget>/);
+  });
+
+  it('keeps a mermaid node and adds a notice with the escaped source', () => {
+    const t = root({ type: 'mermaid', value: 'graph TD\n  A["x"] --> B' });
+    convert(t);
+    assert.equal(t.children[0].type, 'mermaid');
+    assert.match(t.children[1].typst, /Diagram not rendered/);
+    assert.match(t.children[1].typst, /graph TD\\n  A\[\\"x\\"\]/);
+  });
+
+  it('does not put an unsafe label in the notice', () => {
+    const t = root({ type: 'anywidget', identifier: 'bad id)' });
+    convert(t);
+    assert.doesNotMatch(t.children[1].typst, /<bad/);
+  });
+
+  it('writes a label for an empty anchor block, and leaves a block with content alone', () => {
+    const t = root({ type: 'block', identifier: 'my-target', children: [] }, { type: 'block', identifier: 'b', children: [para()] });
+    convert(t);
+    assert.equal(t.children[0].type, 'raw');
+    assert.match(t.children[0].typst, /#metadata\(none\) <my-target>/);
+    assert.equal(t.children[1].type, 'block');
+  });
+
+  it('writes a label before a tab set that carries an anchor', () => {
+    const t = root({ type: 'tabSet', identifier: 'my-tabs', children: [] });
+    convert(t);
+    assert.deepEqual(t.children.map((n) => n.type), ['raw', 'tabSet']);
+    assert.match(t.children[0].typst, /<my-tabs>/);
+  });
+
+  it('turns a link to another page into plain text and keeps web links', () => {
+    const text = { type: 'text', value: 'viewer' };
+    const t = root({ type: 'paragraph', children: [
+      { type: 'link', url: './viewer.md#x', children: [text] },
+      { type: 'link', url: 'https://example.org/a.md', children: [text] },
+      { type: 'link', url: '#local', children: [text] },
+    ] });
+    convert(t);
+    assert.deepEqual(t.children[0].children.map((n) => n.type), ['text', 'link', 'link']);
+  });
+
+  it('removes a bibliography block', () => {
+    const t = root(para(), { type: 'bibliography', children: [] });
+    convert(t);
+    assert.equal(t.children.length, 1);
+  });
+
+  it('works on nodes nested in tab items', () => {
+    const t = root({ type: 'tabSet', children: [{ type: 'tabItem', children: [{ type: 'anywidget' }] }] });
+    convert(t);
+    assert.equal(t.children[0].children[0].children.length, 2);
+  });
+});

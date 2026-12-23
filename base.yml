@@ -16,6 +16,7 @@ project:
     - plugins/seqviz/seqviz.mjs
     - plugins/platemap/platemap.mjs
     - plugins/typst-grid/typst-grid.mjs
+    - plugins/typst-fallbacks/typst-fallbacks.mjs
   jupyter: true
   exports:
     - format: meca
