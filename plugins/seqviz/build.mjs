@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const header = `// {seqviz} plugin for MyST. GENERATED FILE: edit seqviz.src.mjs, then run \`npm run build\`.
 // Source of truth: https://github.com/nucleus-eng/devnote-template/tree/main/plugins/seqviz
 // Version ${VERSION}. Bundles seqparse (MIT), so it needs no npm install. Pair it with seqviz-widget.mjs.

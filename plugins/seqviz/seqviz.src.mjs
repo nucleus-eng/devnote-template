@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as seqparse from 'seqparse';
@@ -12,8 +12,16 @@ function collectNodes(tree, predicate, results = []) {
 // mystmd resolves an anywidget's `esm` path against the folder of the document
 // being built, not the plugin's folder. Point at the widget that sits beside this
 // plugin, as a path relative to that document, so the plugin works from any location.
+// A plugin loaded by URL is downloaded alone, without its widget. MyST downloads a
+// widget given as a URL, so fall back to this commit's copy. A test checks the hash:
+// after editing the widget, commit it, then update both constants.
+export const WIDGET_URL =
+  'https://raw.githubusercontent.com/nucleus-eng/devnote-template/8ff0bdc4f3110b3c78bcce2103b3ca7c92a8d3bb/plugins/seqviz/seqviz-widget.mjs';
+export const WIDGET_SHA256 = '200e0f189a5141d635c1b120929af8557727ca4adf1012875c3bbcf801d74f06';
+
 function widgetPath(vfile, widgetName) {
   const widget = fileURLToPath(new URL(`./${widgetName}`, import.meta.url));
+  if (!existsSync(widget)) return WIDGET_URL;
   const from = vfile?.path ? path.dirname(path.resolve(vfile.path)) : process.cwd();
   const relative = path.relative(from, widget).split(path.sep).join('/');
   return relative.startsWith('.') ? relative : `./${relative}`;

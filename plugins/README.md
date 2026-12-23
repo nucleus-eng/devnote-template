@@ -7,8 +7,8 @@ This folder is the source of truth for the MyST plugins that DevNotes use. A plu
 | Plugin | Directive | Files that a DevNote needs | Version |
 | --- | --- | --- | --- |
 | `lorem` | `{lorem-ipsum}` | `lorem/lorem.mjs` | 1.0.0 |
-| `seqviz` | `{seqviz}` | `seqviz/seqviz.mjs`, `seqviz/seqviz-widget.mjs` | 1.0.0 |
-| `platemap` | `{platemap}` | `platemap/platemap.mjs`, `platemap/platemap-widget.mjs` | 1.0.0 |
+| `seqviz` | `{seqviz}` | `seqviz/seqviz.mjs`, `seqviz/seqviz-widget.mjs` | 1.1.0 |
+| `platemap` | `{platemap}` | `platemap/platemap.mjs`, `platemap/platemap-widget.mjs` | 1.1.0 |
 | `typst-grid` | none (a transform that flattens `{grid}`) | `typst-grid/typst-grid.mjs` | 1.0.0 |
 | `typst-fallbacks` | none (a transform for the Typst export) | `typst-fallbacks/typst-fallbacks.mjs` | 1.1.0 |
 
@@ -58,6 +58,17 @@ Do not fix a bug only in a client copy. The next sync will remove the fix.
 4. Open a pull request.
 
 The tests use no npm packages and run in about one second.
+
+### Load a plugin by URL
+
+A DevNote can list a plugin by URL, pinned to a commit, and keep no copy:
+
+```yaml
+plugins:
+  - https://raw.githubusercontent.com/nucleus-eng/devnote-template/<commit>/plugins/seqviz/seqviz.mjs
+```
+
+`seqviz` and `platemap` download their widget from the commit in `WIDGET_URL`. After you edit a widget, commit it, then update `WIDGET_URL` and `WIDGET_SHA256` in the plugin. A test fails until you do.
 
 ### Rebuild seqviz
 
