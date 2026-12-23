@@ -147,4 +147,42 @@ describe('typst-fallbacks transform', () => {
     convert(t);
     assert.match(t.children[0].typst, /<my-aside>/);
   });
+
+  it('adds a notice after an iframe that has no placeholder image', () => {
+    const t = root({ type: 'container', kind: 'figure', children: [{ type: 'iframe', src: 'https://example.org/v' }] });
+    convert(t);
+    assert.deepEqual(t.children[0].children.map((n) => n.type), ['iframe', 'legend']);
+    assert.match(t.children[0].children[1].children[0].typst, /not shown in this PDF/);
+  });
+
+  it('adds no notice after an iframe that has a placeholder image', () => {
+    const t = root({ type: 'iframe', children: [{ type: 'image', placeholder: true }] });
+    convert(t);
+    assert.equal(t.children.length, 1);
+  });
+
+  it('guards bold or italic that opens a parent and runs into a letter', () => {
+    for (const type of ['strong', 'emphasis']) {
+      const t = root({ type: 'tableCell', children: [{ type, children: [{ type: 'text', value: 'G' }] }, { type: 'text', value: 'AATACG' }] });
+      convert(t);
+      assert.deepEqual(t.children[0].children.map((n) => n.type), ['text', type, 'text']);
+      assert.equal(t.children[0].children[0].value, '');
+    }
+  });
+
+  it('leaves bold that is followed by a space or punctuation alone', () => {
+    const t = root({ type: 'paragraph', children: [{ type: 'strong', children: [] }, { type: 'text', value: ' then' }] });
+    convert(t);
+    assert.equal(t.children[0].children.length, 2);
+  });
+
+  it('puts a notice for a figure in its caption, so the figure keeps one child', () => {
+    for (const type of ['iframe', 'anywidget', 'mermaid']) {
+      const t = root({ type: 'container', kind: 'figure', children: [{ type }, { type: 'caption', children: [para('c')] }] });
+      convert(t);
+      const [figure] = t.children;
+      assert.deepEqual(figure.children.map((n) => n.type), [type, 'caption']);
+      assert.deepEqual(figure.children[1].children.map((n) => n.type), ['paragraph', 'raw']);
+    }
+  });
 });

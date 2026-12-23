@@ -24,6 +24,8 @@ The `typst-fallbacks` plugin keeps as much as it can in the PDF where the Typst 
 - A link to another page of the DevNote prints as plain text.
 - An aside (`{aside}`, `{margin}`, `{sidebar}`, `{topic}`) prints in line, as a note when it has a title.
 - A card header or footer prints as ordinary text. The exporter would otherwise drop both.
+- An embedded video or page (`{iframe}`) with no placeholder image gets a one-line notice in the PDF. In a figure, this and the other notices print in the caption.
+- Bold or italic text that opens a paragraph or table cell and runs into a letter (`**G**AATACG`) builds. Without this, the PDF fails.
 - A `ul` node, which some plugins emit, prints as a bullet list.
 
 The `{anywidget}` directive that embeds Vizarr is part of MyST, so it needs no plugin file.
