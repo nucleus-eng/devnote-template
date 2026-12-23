@@ -9,8 +9,11 @@ This folder is the source of truth for the MyST plugins that DevNotes use. A plu
 | `lorem` | `{lorem-ipsum}` | `lorem/lorem.mjs` | 1.0.0 |
 | `seqviz` | `{seqviz}` | `seqviz/seqviz.mjs`, `seqviz/seqviz-widget.mjs` | 1.0.0 |
 | `platemap` | `{platemap}` | `platemap/platemap.mjs`, `platemap/platemap-widget.mjs` | 1.0.0 |
+| `typst-grid` | none (a transform that flattens `{grid}`) | `typst-grid/typst-grid.mjs` | 1.0.0 |
 
 Every file in the table starts with its version and a link to this folder. A plugin file with no link is not a copy of this source.
+
+The `typst-grid` plugin adds no directive. The Typst exporter cannot convert `{grid}`, so without it a grid and every figure inside it is missing from the PDF. The plugin puts the content of each grid's cards in its place, one after another, in every export.
 
 The `{anywidget}` directive that embeds Vizarr is part of MyST, so it needs no plugin file.
 

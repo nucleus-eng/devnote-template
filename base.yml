@@ -15,11 +15,12 @@ project:
     - plugins/lorem/lorem.mjs
     - plugins/seqviz/seqviz.mjs
     - plugins/platemap/platemap.mjs
+    - plugins/typst-grid/typst-grid.mjs
   jupyter: true
   exports:
     - format: meca
     - format: typst
-      template: https://github.com/curvenote-templates/bnext.git
+      template: https://github.com/nucleus-eng/devnote-typst-template.git
       articles:
         - file: main.md
       output: devnote.pdf
