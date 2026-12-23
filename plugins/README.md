@@ -59,6 +59,21 @@ Do not fix a bug only in a client copy. The next sync will remove the fix.
 
 The tests use no npm packages and run in about one second.
 
+### Load every plugin with one URL
+
+`nucleus/nucleus.mjs` holds all the plugins except `lorem`. A DevNote lists one URL, pinned to a commit, and keeps no copies:
+
+```yaml
+plugins:
+  - https://raw.githubusercontent.com/nucleus-eng/devnote-template/<commit>/plugins/nucleus/nucleus.mjs
+```
+
+After you edit a plugin, rebuild the bundle and commit it. A test fails until you do:
+
+```bash
+cd plugins/seqviz && npm ci && node ../nucleus/build.mjs
+```
+
 ### Load a plugin by URL
 
 A DevNote can list a plugin by URL, pinned to a commit, and keep no copy:
