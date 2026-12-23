@@ -10,7 +10,7 @@ This folder is the source of truth for the MyST plugins that DevNotes use. A plu
 | `seqviz` | `{seqviz}` | `seqviz/seqviz.mjs`, `seqviz/seqviz-widget.mjs` | 1.0.0 |
 | `platemap` | `{platemap}` | `platemap/platemap.mjs`, `platemap/platemap-widget.mjs` | 1.0.0 |
 | `typst-grid` | none (a transform that flattens `{grid}`) | `typst-grid/typst-grid.mjs` | 1.0.0 |
-| `typst-fallbacks` | none (a transform for the Typst export) | `typst-fallbacks/typst-fallbacks.mjs` | 1.0.0 |
+| `typst-fallbacks` | none (a transform for the Typst export) | `typst-fallbacks/typst-fallbacks.mjs` | 1.1.0 |
 
 Every file in the table starts with its version and a link to this folder. A plugin file with no link is not a copy of this source.
 
@@ -22,6 +22,9 @@ The `typst-fallbacks` plugin keeps as much as it can in the PDF where the Typst 
 - An interactive widget or a mermaid diagram is kept, and a one-line notice follows it in the PDF (the mermaid source is printed under its notice). The web version is unchanged.
 - A link anchor such as `(my-target)=` becomes a label, so links to it work in the PDF.
 - A link to another page of the DevNote prints as plain text.
+- An aside (`{aside}`, `{margin}`, `{sidebar}`, `{topic}`) prints in line, as a note when it has a title.
+- A card header or footer prints as ordinary text. The exporter would otherwise drop both.
+- A `ul` node, which some plugins emit, prints as a bullet list.
 
 The `{anywidget}` directive that embeds Vizarr is part of MyST, so it needs no plugin file.
 

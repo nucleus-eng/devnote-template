@@ -1,4 +1,4 @@
-// Typst fallbacks plugin for MyST. Version 1.0.0. Self-contained: needs no npm install.
+// Typst fallbacks plugin for MyST. Version 1.1.0. Self-contained: needs no npm install.
 // Source of truth: https://github.com/nucleus-eng/devnote-template/tree/main/plugins/typst-fallbacks
 //
 // The MyST Typst exporter silently drops content it has no handler for. This transform keeps
@@ -11,6 +11,9 @@
 //   - a `mermaid` diagram cannot be drawn. A notice and the diagram source follow it.
 //   - a link anchor, `(my-target)=`, on a block, tab set, admonition or list gets a Typst label, so links to it resolve.
 //   - a link to another page (`./other.md#heading`) becomes plain text, since that page is not in the PDF.
+//   - an `aside` (`{aside}`, `{margin}`, `{sidebar}`, `{topic}`) prints in line, as a note if it has a title.
+//   - a card header or footer (`header`, `footer`) prints as ordinary text in its place.
+//   - a `ul` node, which some plugins emit, becomes an ordinary bullet list.
 //   - a `bibliography` block is removed. The template prints the references list itself.
 // Notices are raw Typst nodes. The web version ignores them and keeps the widget and the diagram.
 // A notice carries the label of the node it replaces, so links to that node still resolve.
@@ -24,7 +27,7 @@ const label = (node) => {
 };
 
 // Node types that can carry a `(my-target)=` anchor but that the exporter writes without a label.
-const UNLABELLED = new Set(['tabSet', 'tabItem', 'admonition', 'details', 'card', 'list', 'blockquote']);
+const UNLABELLED = new Set(['tabSet', 'tabItem', 'admonition', 'details', 'aside', 'card', 'list', 'ul', 'blockquote']);
 const anchor = (node) => ({ type: 'raw', typst: `\n#metadata(none)${label(node)}\n` });
 
 const notice = (text, node, extra = '') => ({
@@ -64,7 +67,23 @@ function convert(node) {
       continue;
     }
     if (UNLABELLED.has(child.type) && label(child)) out.push(anchor(child));
-    if (child.type === 'admonition' && !child.kind) {
+    if (child.type === 'header' || child.type === 'footer') {
+      // The exporter has no handler for a header, and its footer handler prints nothing.
+      out.push(...(child.children || []));
+    } else if (child.type === 'ul') {
+      out.push({ ...child, type: 'list', ordered: false });
+    } else if (child.type === 'aside') {
+      const [first, ...rest] = child.children || [];
+      if (first && first.type === 'admonitionTitle') {
+        // Not a dropdown on the web either way, so drop the aside's kind (`topic`, `sidebar`) and class.
+        const note = toNote(child, first.children);
+        delete note.class;
+        note.children = [note.children[0], ...rest];
+        out.push(note);
+      } else {
+        out.push(...(child.children || []));
+      }
+    } else if (child.type === 'admonition' && !child.kind) {
       child.kind = 'note';
       out.push(child);
     } else if (child.type === 'details') {
