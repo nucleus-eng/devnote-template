@@ -1,15 +1,12 @@
-# CERN-OHL-P License Agreement
+# License
 
-**Copyright**: All Covered Source is Copyright (c) b.next, Inc. 2025 and the other licensors identified in unique files. Aspects of Covered Source may be patent pending. For purposes of this distribution, 'Covered Source' means and includes all materials contained in this directory and certain elements referenced within that are needed to Make the Product described in this Developer Note ("DevNote"), consistent with the definition of Covered Source in the [CERN Open Hardware License version 2 – Permissive](https://opensource.org/license/cern-ohl-p) (“CERN-OHL-P-2.0”). Certain elements of the Covered Source identified below are not amenable to distribution via GitHub, such as:
+The license for this DevNote is recorded in the `license` field of its
+`curvenote.yml`: CC-BY-4.0 by default, or CERN-OHL-P-2.0 where the DevNote's
+content has been released under it. Code is MIT.
 
-- background protocols, datasets, and designs are licensed under the terms of the CERN-OHL-P-2.0 as described herein and can be obtained from the [Nucleus Distribution](https://nucleus.bnext.bio/); 
-- physical plasmids and other biological materials can be obtained under the terms of the [OpenMTA](https://www.openplant.org/openmta) by request to b.next, Inc. (email: build@bnext.bio; the corresponding designs, e.g. sequence specifications, are licensed under the terms of the CERN-OHL-P-2.0 as described herein);
-- the Nucleus Cell Development Kit is licensed under the terms of the [MIT license](https://opensource.org/license/mit) and can be obtained from [PyPI](https://pypi.org/project/nucleus-cdk/);
-- third-party contributions available from devnotes.bnext.bio licensed under the terms of the CERN-OHL-P-2.0 as described herein.
+The licenses, and how each applies to different kinds of content, are described
+on the Nucleus license page:
 
-DevNotes available at [Nucleus Developer Notes](https://devnotes.bnext.bio/) are the primary vehicle through which Covered Source from both b.next and third party contributors will be distributed pursuant to the CERN-OHL-P 2.0 license.
+https://docs.nucleus.engineering/about/license/
 
-
-**Grant of License**: b.next, Inc. hereby offers the Covered Source provided with this distribution under the CERN-OHL-P-2.0. You may use the Covered Source for any legal purposes, whether research use only or commercial, so long as you adhere to the notice, attribution and other obligations in the CERN-OHL-P-2.0. While the CERN-OHL-P-2.0 is nominally devoted to hardware distributions, it has been adopted and promoted by the Open Source Initiative as compliant with open source software licensing principles. b.next also recognizes the ready applicability of the CERN-OHL-P-2.0 to the cellular designs, assembly instructions and other artifacts made available with this distribution. This license notice does not purport to alter the terms of the CERN-OHL-P-2.0 (permissive) license agreement. It does, however, provide specifics concerning the Covered Source made subject to the license grants and guidance regarding your own implementation of the Covered Source and the CERN-OHL-P-2.0.
-
-**Contributions:** Any contributions you elect to make to the b.next maintained project offering the Covered Source shall be made pursuant to the terms of the CERN-OHL-P-2.0 license. By contributing Covered Source materials to such b.next maintained project, you hereby agree that you are a Licensor for purposes of the CERN-OHL-P-2.0 license and that distribution of your Covered Source by b.next is a Conveyance on your behalf. You hereby represent and agree that (1) you are fully authorized to make any contributions to such b.next maintained project, (2) are either acting in your own individual capacity in making such contributions or have obtained all consents, authorizations and clearances from your employer, organization or affiliated institution to make such contributions, and (3) shall not infringe any third party rights or obligations in making such contributions. You also hereby acknowledge that the CERN-OHL-P-2.0 license obligates you to licence to all adopters any patent claims licensable by you that are necessarily infringed by the use and practice of your contributed Covered Source, and your contribution should make clear whether any such patent claims are being licensed pursuant to your contribution. Contributions to the b.next maintained project are made by submitting the contents of this directory to [Nucleus Developer Notes](https://devnotes.bnext.bio/). 
+Questions: build@bnext.bio
