@@ -34,7 +34,7 @@ Please cite Developer Notes as *Author(s), Title, Year, URL/DOI*.
 
 ## Notice
 
-The license for this DevNote is recorded in the `license` field of its `curvenote.yml`: CC-BY-4.0 by default, or CERN-OHL-P-2.0 where the DevNote's designs have been released under it. Code is MIT. See [LICENSE.md](LICENSE.md), which also links to the terms for contributors. This DevNote may make use of the [Nucleus CDK](https://pypi.org/project/nucleus-cdk/), which is available under the [MIT license](https://opensource.org/license/mit).
+The license for this DevNote is recorded in the `license` field of its `curvenote.yml`: CC-BY-4.0 by default, or CERN-OHL-P-2.0 where the DevNote's designs have been released under it. Code written for this DevNote is under the [MIT license](https://opensource.org/license/mit). See [LICENSE.md](LICENSE.md), which also links to the terms for contributors. Any third-party software it uses keeps its own license.
 
 ## Thanks
 
