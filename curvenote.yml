@@ -72,8 +72,7 @@ project:
   # claims. See https://docs.nucleus.engineering/license
   #
   # Code in the DevNote is MIT. Only include code that you wrote or that can be shared under MIT.
-  # Do not copy in copyleft code, such as GPL code. Link to it instead. Keep the copyright and
-  # license notices of any code that you reuse.
+  # Keep the copyright and license notices of any code that you reuse.
   license:
     content:
       id: CC-BY-4.0
