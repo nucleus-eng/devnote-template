@@ -1,5 +1,5 @@
 // GENERATED FILE: every DevNote plugin in one. Do not edit; run plugins/nucleus/build.mjs.
-// inputs: a2599f0d28d4c7316cbd29dfadc1dfbb78294dd3db13f92273737638c1f4928a
+// inputs: cc8b580e390d29cb223e693ff5cb29e8a43845c2830be71ab0b68cf0f132dc16
 
 // ../seqviz/seqviz.mjs
 import { createRequire as __createRequire } from "node:module";
@@ -4355,6 +4355,21 @@ function convert(node) {
   }
   node.children = node.type === "container" ? noticesIntoCaption(out) : out;
 }
+var NOTEBOOK_LINE = "Analysis notebook available in the computational archive.";
+var contains = (node, type) => (node.children || []).some((n) => n.type === type || contains(n, type));
+function markNotebookFigures(node) {
+  for (const child of node.children || []) {
+    markNotebookFigures(child);
+    if (child.type !== "container" || !contains(child, "outputs")) continue;
+    if (contains(child, "container")) continue;
+    const line = { type: "raw", typst: `
+#v(2pt)#text(size: 0.85em, style: "italic")[${NOTEBOOK_LINE}]
+` };
+    const caption = child.children.find((n) => n.type === "caption" || n.type === "legend");
+    if (caption) caption.children = [...caption.children || [], line];
+    else child.children.push({ type: "caption", children: [line] });
+  }
+}
 var plugin3 = {
   name: "typst-fallbacks",
   transforms: [
@@ -4363,6 +4378,12 @@ var plugin3 = {
       doc: "Keep collapsible blocks in the Typst export and mark widgets and diagrams it cannot draw",
       stage: "document",
       plugin: () => (tree) => convert(tree)
+    },
+    {
+      name: "typst-notebook-figures",
+      doc: "Say in the PDF that a figure was made by a notebook in the computational archive",
+      stage: "project",
+      plugin: () => (tree) => markNotebookFigures(tree)
     }
   ]
 };
