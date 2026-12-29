@@ -70,6 +70,10 @@ project:
   # The license of the DevNote. The default is CC-BY-4.0. Use CERN-OHL-P-2.0 when the designs
   # can reasonably be regarded as free of patents, or when you agree to license your patent
   # claims. See https://docs.nucleus.engineering/license
+  #
+  # Code in the DevNote is MIT. Only include code that you wrote or that can be shared under MIT.
+  # Do not copy in copyleft code, such as GPL code. Link to it instead. Keep the copyright and
+  # license notices of any code that you reuse.
   license:
     content:
       id: CC-BY-4.0
