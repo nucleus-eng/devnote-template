@@ -187,6 +187,41 @@ describe('typst-fallbacks transform', () => {
   });
 });
 
+describe('task lists', () => {
+  const item = (checked, ...children) => ({ type: 'listItem', checked, children });
+  const first = (li) => li.children[0].children[0];
+
+  it('marks task items and leaves ordinary items alone', () => {
+    const t = root({ type: 'list', children: [item(false, para()), item(true, para()), item(undefined, para()), item(null, para())] });
+    convert(t);
+    const [todo, done, plain, nul] = t.children[0].children;
+    assert.equal(first(todo).typst, '☐ ');
+    assert.equal(first(done).typst, '☑ ');
+    assert.equal(first(plain).value, 'x');
+    assert.equal(first(nul).value, 'x');
+  });
+
+  it('marks a task item that MyST left without `checked` because of blank lines', () => {
+    const [task, plain] = [item(undefined, para(' x')), item(undefined, para('x'))];
+    convert(root({ type: 'list', children: [task, plain] }));
+    assert.equal(first(task).typst, '☐ ');
+    assert.equal(first(plain).value, 'x');
+  });
+
+  it('does not mark an ordinary item that opens with an empty link to another page', () => {
+    const li = item(undefined, { type: 'paragraph', children: [{ type: 'link', url: './other.md', children: [] }, { type: 'text', value: ' (see also)' }] });
+    convert(root({ type: 'list', children: [li] }));
+    assert.equal(first(li).value, ' (see also)');
+  });
+
+  it('marks an item whose text is not wrapped in a paragraph, and nested items', () => {
+    const inner = item(false, { type: 'text', value: 'b' });
+    const outer = item(false, { type: 'text', value: 'a' }, { type: 'list', children: [inner] });
+    convert(root({ type: 'list', children: [outer] }));
+    assert.deepEqual([outer.children[0].typst, outer.children[1].value, inner.children[0].typst], ['☐ ', 'a', '☐ ']);
+  });
+});
+
 describe('notebook figures', () => {
   const caption = () => ({ type: 'caption', children: [para('c')] });
   const figure = (...children) => ({ type: 'container', kind: 'figure', children });

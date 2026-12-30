@@ -1,5 +1,5 @@
 // GENERATED FILE: every DevNote plugin in one. Do not edit; run plugins/nucleus/build.mjs.
-// inputs: cc8b580e390d29cb223e693ff5cb29e8a43845c2830be71ab0b68cf0f132dc16
+// inputs: 93f59305668c8d950c314ae7284e896fa1cc74f264fb6504a6c3406379ab9766
 
 // ../seqviz/seqviz.mjs
 import { createRequire as __createRequire } from "node:module";
@@ -4294,6 +4294,15 @@ function guardLeadingEmphasis(node) {
     node.children.unshift({ type: "text", value: "" });
   }
 }
+function markTask(item) {
+  const [first] = item.children || [];
+  const [opening] = first?.type === "paragraph" ? first.children || [] : [];
+  const blankLineTask = opening?.type === "text" && opening.value.startsWith(" ");
+  if (typeof item.checked !== "boolean" && !blankLineTask) return;
+  const mark = { type: "raw", typst: item.checked ? "\u2611 " : "\u2610 " };
+  if (first?.type === "paragraph") first.children = [mark, ...first.children || []];
+  else item.children = [mark, ...item.children || []];
+}
 function noticesIntoCaption(children) {
   const notices = children.filter((n) => n.fallbackNotice);
   if (!notices.length) return children;
@@ -4305,6 +4314,7 @@ function noticesIntoCaption(children) {
 }
 function convert(node) {
   if (!node.children) return;
+  if (node.type === "listItem") markTask(node);
   guardLeadingEmphasis(node);
   const out = [];
   for (const child of node.children) {

@@ -19,6 +19,7 @@
 //   - a `ul` node, which some plugins emit, becomes an ordinary bullet list.
 //   - a `bibliography` block is removed. The template prints the references list itself.
 //   - a figure or table drawn by a notebook cell (`{figure} #my-cell`) gets a line in its caption that says so.
+//   - a task list item, `- [ ]` or `- [x]`, loses its brackets. It starts with ☐ or ☑, which the DevNote template draws as a box.
 // Notices are raw Typst nodes. The web version ignores them and keeps the widget and the diagram.
 // Inside a figure the notice goes in the caption: the exporter would print a second child as a sub-figure.
 // A notice carries the label of the node it replaces, so links to that node still resolve.
@@ -65,6 +66,20 @@ function guardLeadingEmphasis(node) {
   }
 }
 
+// The exporter ignores `checked`. A raw node keeps the mark out of the web version, which draws its own box.
+// MyST 1.9 does not set `checked` when blank lines separate the items: it only takes the brackets out and
+// leaves the space after them. Markdown never leaves a space at the start of an ordinary item, so that space
+// marks a task. Whether it was `[x]` is lost, so it prints an empty box.
+function markTask(item) {
+  const [first] = item.children || [];
+  const [opening] = first?.type === 'paragraph' ? first.children || [] : [];
+  const blankLineTask = opening?.type === 'text' && opening.value.startsWith(' ');
+  if (typeof item.checked !== 'boolean' && !blankLineTask) return;
+  const mark = { type: 'raw', typst: item.checked ? '☑ ' : '☐ ' };
+  if (first?.type === 'paragraph') first.children = [mark, ...(first.children || [])];
+  else item.children = [mark, ...(item.children || [])];
+}
+
 function noticesIntoCaption(children) {
   const notices = children.filter((n) => n.fallbackNotice);
   if (!notices.length) return children;
@@ -77,6 +92,8 @@ function noticesIntoCaption(children) {
 
 function convert(node) {
   if (!node.children) return;
+  // First, because taking out a link below can leave a space at the start of an ordinary item.
+  if (node.type === 'listItem') markTask(node);
   guardLeadingEmphasis(node);
   const out = [];
   for (const child of node.children) {
