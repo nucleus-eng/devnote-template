@@ -47,7 +47,6 @@ A plugin file must not need `npm install`, because CI for DevNotes does not run 
 
 These repositories copy files from here. Change a plugin here first, then copy it outward.
 
-- `nucleus-eng/devstudio-board` keeps a shared copy in `plugins/`.
 - `nucleus-eng/nucleus-devnote-archive-1` keeps a copy in each DevNote.
 - `nucleus-eng/nucleus-skills` describes the plugins and their paths in its DevStudio skills.
 
