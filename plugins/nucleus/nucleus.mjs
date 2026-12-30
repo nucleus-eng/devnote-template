@@ -1,5 +1,5 @@
 // GENERATED FILE: every DevNote plugin in one. Do not edit; run plugins/nucleus/build.mjs.
-// inputs: a2599f0d28d4c7316cbd29dfadc1dfbb78294dd3db13f92273737638c1f4928a
+// inputs: 93f59305668c8d950c314ae7284e896fa1cc74f264fb6504a6c3406379ab9766
 
 // ../seqviz/seqviz.mjs
 import { createRequire as __createRequire } from "node:module";
@@ -4294,6 +4294,15 @@ function guardLeadingEmphasis(node) {
     node.children.unshift({ type: "text", value: "" });
   }
 }
+function markTask(item) {
+  const [first] = item.children || [];
+  const [opening] = first?.type === "paragraph" ? first.children || [] : [];
+  const blankLineTask = opening?.type === "text" && opening.value.startsWith(" ");
+  if (typeof item.checked !== "boolean" && !blankLineTask) return;
+  const mark = { type: "raw", typst: item.checked ? "\u2611 " : "\u2610 " };
+  if (first?.type === "paragraph") first.children = [mark, ...first.children || []];
+  else item.children = [mark, ...item.children || []];
+}
 function noticesIntoCaption(children) {
   const notices = children.filter((n) => n.fallbackNotice);
   if (!notices.length) return children;
@@ -4305,6 +4314,7 @@ function noticesIntoCaption(children) {
 }
 function convert(node) {
   if (!node.children) return;
+  if (node.type === "listItem") markTask(node);
   guardLeadingEmphasis(node);
   const out = [];
   for (const child of node.children) {
@@ -4355,6 +4365,21 @@ function convert(node) {
   }
   node.children = node.type === "container" ? noticesIntoCaption(out) : out;
 }
+var NOTEBOOK_LINE = "Analysis notebook available in the computational archive.";
+var contains = (node, type) => (node.children || []).some((n) => n.type === type || contains(n, type));
+function markNotebookFigures(node) {
+  for (const child of node.children || []) {
+    markNotebookFigures(child);
+    if (child.type !== "container" || !contains(child, "outputs")) continue;
+    if (contains(child, "container")) continue;
+    const line = { type: "raw", typst: `
+#v(2pt)#text(size: 0.85em, style: "italic")[${NOTEBOOK_LINE}]
+` };
+    const caption = child.children.find((n) => n.type === "caption" || n.type === "legend");
+    if (caption) caption.children = [...caption.children || [], line];
+    else child.children.push({ type: "caption", children: [line] });
+  }
+}
 var plugin3 = {
   name: "typst-fallbacks",
   transforms: [
@@ -4363,6 +4388,12 @@ var plugin3 = {
       doc: "Keep collapsible blocks in the Typst export and mark widgets and diagrams it cannot draw",
       stage: "document",
       plugin: () => (tree) => convert(tree)
+    },
+    {
+      name: "typst-notebook-figures",
+      doc: "Say in the PDF that a figure was made by a notebook in the computational archive",
+      stage: "project",
+      plugin: () => (tree) => markNotebookFigures(tree)
     }
   ]
 };

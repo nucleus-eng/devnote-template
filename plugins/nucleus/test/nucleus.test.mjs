@@ -11,5 +11,5 @@ test('nucleus.mjs was rebuilt after the last plugin edit', () => {
 
 test('the bundle holds every plugin', () => {
   assert.deepEqual(bundle.directives.map((d) => d.name).sort(), ['platemap', 'seqviz']);
-  assert.equal(bundle.transforms.length, 4);
+  assert.equal(bundle.transforms.length, 5);
 });

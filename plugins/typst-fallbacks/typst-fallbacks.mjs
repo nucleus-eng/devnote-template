@@ -1,4 +1,4 @@
-// Typst fallbacks plugin for MyST. Version 1.1.0. Self-contained: needs no npm install.
+// Typst fallbacks plugin for MyST. Version 1.2.0. Self-contained: needs no npm install.
 // Source of truth: https://github.com/nucleus-eng/devnote-template/tree/main/plugins/typst-fallbacks
 //
 // The MyST Typst exporter silently drops content it has no handler for. This transform keeps
@@ -18,6 +18,8 @@
 //     break the Typst build. An empty text node before it makes the exporter write it safely.
 //   - a `ul` node, which some plugins emit, becomes an ordinary bullet list.
 //   - a `bibliography` block is removed. The template prints the references list itself.
+//   - a figure or table drawn by a notebook cell (`{figure} #my-cell`) gets a line in its caption that says so.
+//   - a task list item, `- [ ]` or `- [x]`, loses its brackets. It starts with ☐ or ☑, which the DevNote template draws as a box.
 // Notices are raw Typst nodes. The web version ignores them and keeps the widget and the diagram.
 // Inside a figure the notice goes in the caption: the exporter would print a second child as a sub-figure.
 // A notice carries the label of the node it replaces, so links to that node still resolve.
@@ -64,6 +66,20 @@ function guardLeadingEmphasis(node) {
   }
 }
 
+// The exporter ignores `checked`. A raw node keeps the mark out of the web version, which draws its own box.
+// MyST 1.9 does not set `checked` when blank lines separate the items: it only takes the brackets out and
+// leaves the space after them. Markdown never leaves a space at the start of an ordinary item, so that space
+// marks a task. Whether it was `[x]` is lost, so it prints an empty box.
+function markTask(item) {
+  const [first] = item.children || [];
+  const [opening] = first?.type === 'paragraph' ? first.children || [] : [];
+  const blankLineTask = opening?.type === 'text' && opening.value.startsWith(' ');
+  if (typeof item.checked !== 'boolean' && !blankLineTask) return;
+  const mark = { type: 'raw', typst: item.checked ? '☑ ' : '☐ ' };
+  if (first?.type === 'paragraph') first.children = [mark, ...(first.children || [])];
+  else item.children = [mark, ...(item.children || [])];
+}
+
 function noticesIntoCaption(children) {
   const notices = children.filter((n) => n.fallbackNotice);
   if (!notices.length) return children;
@@ -76,6 +92,8 @@ function noticesIntoCaption(children) {
 
 function convert(node) {
   if (!node.children) return;
+  // First, because taking out a link below can leave a space at the start of an ordinary item.
+  if (node.type === 'listItem') markTask(node);
   guardLeadingEmphasis(node);
   const out = [];
   for (const child of node.children) {
@@ -131,6 +149,24 @@ function convert(node) {
   node.children = node.type === 'container' ? noticesIntoCaption(out) : out;
 }
 
+// MyST replaces `{figure} #my-cell` with the cell's saved outputs only after the document stage,
+// so this runs at the project stage. An image file has no `outputs` node and gets no line.
+const NOTEBOOK_LINE = 'Analysis notebook available in the computational archive.';
+const contains = (node, type) => (node.children || []).some((n) => n.type === type || contains(n, type));
+
+function markNotebookFigures(node) {
+  for (const child of node.children || []) {
+    markNotebookFigures(child);
+    if (child.type !== 'container' || !contains(child, 'outputs')) continue;
+    // A figure made of sub-figures: each part made by a notebook already carries the line.
+    if (contains(child, 'container')) continue;
+    const line = { type: 'raw', typst: `\n#v(2pt)#text(size: 0.85em, style: "italic")[${NOTEBOOK_LINE}]\n` };
+    const caption = child.children.find((n) => n.type === 'caption' || n.type === 'legend');
+    if (caption) caption.children = [...(caption.children || []), line];
+    else child.children.push({ type: 'caption', children: [line] });
+  }
+}
+
 const plugin = {
   name: 'typst-fallbacks',
   transforms: [
@@ -140,8 +176,14 @@ const plugin = {
       stage: 'document',
       plugin: () => (tree) => convert(tree),
     },
+    {
+      name: 'typst-notebook-figures',
+      doc: 'Say in the PDF that a figure was made by a notebook in the computational archive',
+      stage: 'project',
+      plugin: () => (tree) => markNotebookFigures(tree),
+    },
   ],
 };
 
-export { convert };
+export { convert, markNotebookFigures };
 export default plugin;

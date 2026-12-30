@@ -10,7 +10,7 @@ This folder is the source of truth for the MyST plugins that DevNotes use. A plu
 | `seqviz` | `{seqviz}` | `seqviz/seqviz.mjs`, `seqviz/seqviz-widget.mjs` | 1.1.0 |
 | `platemap` | `{platemap}` | `platemap/platemap.mjs`, `platemap/platemap-widget.mjs` | 1.1.0 |
 | `typst-grid` | none (a transform that flattens `{grid}`) | `typst-grid/typst-grid.mjs` | 1.0.0 |
-| `typst-fallbacks` | none (a transform for the Typst export) | `typst-fallbacks/typst-fallbacks.mjs` | 1.1.0 |
+| `typst-fallbacks` | none (a transform for the Typst export) | `typst-fallbacks/typst-fallbacks.mjs` | 1.2.0 |
 
 Every file in the table starts with its version and a link to this folder. A plugin file with no link is not a copy of this source.
 
@@ -27,6 +27,9 @@ The `typst-fallbacks` plugin keeps as much as it can in the PDF where the Typst 
 - An embedded video or page (`{iframe}`) with no placeholder image gets a one-line notice in the PDF. In a figure, this and the other notices print in the caption.
 - Bold or italic text that opens a paragraph or table cell and runs into a letter (`**G**AATACG`) builds. Without this, the PDF fails.
 - A `ul` node, which some plugins emit, prints as a bullet list.
+- A task list item (`- [ ]`) prints with a box to tick, and an ordinary bullet does not. The exporter would otherwise print both as bullets.
+
+It also adds one line to the caption of a figure or table that a notebook cell made (`{figure} #my-cell`): "Analysis notebook available in the computational archive." Image files get no line. The line prints only in the PDF.
 
 The `{anywidget}` directive that embeds Vizarr is part of MyST, so it needs no plugin file.
 
